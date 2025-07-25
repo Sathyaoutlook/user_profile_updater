@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile Updater</title>
+</head>
+<body>
+    <h1>User Profile</h1>
+
+    <form id="userForm">
+        <label>Name:</label>
+        <input type="text" id="name" value="{{ user.name }}" disabled><br><br>
+
+        <label>Email:</label>
+        <input type="email" id="email" value="{{ user.email }}" disabled><br><br>
+
+        <button type="button" id="editBtn">Edit</button>
+        <button type="button" id="saveBtn" style="display:none;">Save</button>
+    </form>
+
+    <script>
+        const editBtn = document.getElementById('editBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+
+        editBtn.addEventListener('click', () => {
+            nameInput.disabled = false;
+            emailInput.disabled = false;
+            editBtn.style.display = 'none';
+            saveBtn.style.display = 'inline';
+        });
+
+        saveBtn.addEventListener('click', () => {
+            const updatedName = nameInput.value;
+            const updatedEmail = emailInput.value;
+
+            fetch('/api/user/1', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name: updatedName, email: updatedEmail })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                nameInput.disabled = true;
+                emailInput.disabled = true;
+                editBtn.style.display = 'inline';
+                saveBtn.style.display = 'none';
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    </script>
+</body>
+</html>
